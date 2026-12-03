@@ -1,5 +1,6 @@
 package com.moodarchive.backend.controller;
 
+import com.moodarchive.backend.dto.PostDetailResponse;
 import com.moodarchive.backend.dto.PostListResponse;
 import com.moodarchive.backend.dto.common.ApiResponseDto;
 import com.moodarchive.backend.service.PostService;
@@ -10,9 +11,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/posts")
@@ -32,5 +31,14 @@ public class PostController {
 
         Page<PostListResponse> posts = postService.getPostList(pageable);
         return ResponseEntity.ok(ApiResponseDto.success(posts, "이미지 리스트 조회 성공"));
+    }
+
+    @GetMapping("/{postNo}")
+    public ResponseEntity<ApiResponseDto<PostDetailResponse>> getPostDetail(
+            @PathVariable Long postNo
+    ) {
+        PostDetailResponse post = postService.getPostDetail(postNo);
+
+        return ResponseEntity.ok(ApiResponseDto.success(post, "포스트 상세 조회 성공"));
     }
 }

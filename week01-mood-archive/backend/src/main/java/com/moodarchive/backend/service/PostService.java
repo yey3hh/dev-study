@@ -1,10 +1,12 @@
 package com.moodarchive.backend.service;
 
+import com.moodarchive.backend.dto.PostDetailResponse;
 import com.moodarchive.backend.dto.PostListResponse;
 import com.moodarchive.backend.entity.Image;
 import com.moodarchive.backend.entity.Post;
 import com.moodarchive.backend.repository.ImageRepository;
 import com.moodarchive.backend.repository.PostRepository;
+import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
@@ -49,5 +51,18 @@ public class PostService {
 
             return PostListResponse.from(post, imageUrl);
         });
+    }
+
+    public PostDetailResponse getPostDetail(Long postNo) {
+        log.info("=== 이미지 포스트 상세 조회 : postNo = {} ===", postNo);
+
+        // 1. 게시글 조회 및 예외 처리
+        Post post = postRepository.findByNoAndIsDeletedFalse(postNo).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 게시글입니다."));
+
+        // 2. 이미지 경로 조회
+        String imageUrl = imageRepository.findByPostNo(postNo).map(Image::getPath).orElse(null);
+
+        // 3. DTO 변환 및 반환
+        return PostDetailResponse.from(post, imageUrl);
     }
 }

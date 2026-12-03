@@ -6,6 +6,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 
+import java.util.Optional;
+
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
     /**
@@ -16,4 +18,6 @@ public interface PostRepository extends JpaRepository<Post, Long> {
      *  단순한 조건이라 아래로 변경
      */
     Page<Post> findByIsDeletedFalse(Pageable pageable);
+
+    Optional<Post> findByNoAndIsDeletedFalse(Long postNo);
 }
