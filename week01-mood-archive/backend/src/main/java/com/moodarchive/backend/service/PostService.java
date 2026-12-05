@@ -1,11 +1,14 @@
 package com.moodarchive.backend.service;
 
+import com.moodarchive.backend.dto.PostCreateRequest;
 import com.moodarchive.backend.dto.PostDetailResponse;
 import com.moodarchive.backend.dto.PostListResponse;
 import com.moodarchive.backend.entity.Image;
 import com.moodarchive.backend.entity.Post;
+import com.moodarchive.backend.entity.User;
 import com.moodarchive.backend.repository.ImageRepository;
 import com.moodarchive.backend.repository.PostRepository;
+import com.moodarchive.backend.repository.UserRepository;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -13,6 +16,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 import java.util.Map;
@@ -25,6 +29,8 @@ import java.util.stream.Collectors;
 public class PostService {
     private final PostRepository postRepository;
     private final ImageRepository imageRepository;
+    private final ImageService imageService;
+    private final UserRepository userRepository;
 
     public Page<PostListResponse> getPostList(Pageable pageable) {
         log.info("=== 이미지 포스트 전체 조회 ===");
@@ -65,4 +71,27 @@ public class PostService {
         // 3. DTO 변환 및 반환
         return PostDetailResponse.from(post, imageUrl);
     }
+
+    @Transactional
+    public PostDetailResponse createPost(PostCreateRequest postCreateRequest, Long userId, MultipartFile file) {
+        log.info("=== 포스트 작성 시작 : userId={} ===", userId);
+
+        // 1. 테스트 유저 조회
+        User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 회원입니다."));
+
+        // 2. Post.builder()로 객체 생성
+        Post post = Post.builder()
+                .title(postCreateRequest.getTitle())
+                .content(postCreateRequest.getContent())
+                .sourceUrl(postCreateRequest.getSourceUrl())
+                .user(user)
+                .build();
+
+        Post savedPost = postRepository.save(post);
+
+        Image savedImage = imageService.saveImage(file, savedPost);
+
+        return PostDetailResponse.from(savedPost, savedImage.getPath());
+    }
+
 }

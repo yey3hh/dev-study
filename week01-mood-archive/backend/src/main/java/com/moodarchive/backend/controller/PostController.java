@@ -1,17 +1,22 @@
 package com.moodarchive.backend.controller;
 
+import com.moodarchive.backend.dto.PostCreateRequest;
 import com.moodarchive.backend.dto.PostDetailResponse;
 import com.moodarchive.backend.dto.PostListResponse;
 import com.moodarchive.backend.dto.common.ApiResponseDto;
 import com.moodarchive.backend.service.PostService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
 @RequestMapping("/api/posts")
@@ -40,5 +45,23 @@ public class PostController {
         PostDetailResponse post = postService.getPostDetail(postNo);
 
         return ResponseEntity.ok(ApiResponseDto.success(post, "포스트 상세 조회 성공"));
+    }
+
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ApiResponseDto<PostDetailResponse>> createPost(
+            @Valid @RequestPart("post") PostCreateRequest postCreateRequest,
+            @RequestPart("file") MultipartFile file
+            ){
+        Long userId = 1L;
+        log.info("포스트 작성, 작성자: userId={}", userId);
+
+        PostDetailResponse postDetailResponse =
+                postService.createPost(postCreateRequest, userId, file);
+
+        log.info("포스트 작성 완료: postNo={}",
+                postDetailResponse.getPostNo());
+
+        return ResponseEntity.status(HttpStatus.CREATED)
+                .body(ApiResponseDto.success(postDetailResponse, "포스트가 작성되었습니다."));
     }
 }

@@ -2,6 +2,7 @@ package com.moodarchive.backend.entity;
 
 import jakarta.persistence.*;
 import lombok.AccessLevel;
+import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import org.hibernate.annotations.CreationTimestamp;
@@ -40,4 +41,12 @@ public class Post {
 
     @Column(name = "updated_at")
     private LocalDateTime updatedAt;
+
+    @Builder
+    public Post(String title, String content, User user, String sourceUrl){
+        this.title = title;
+        this.content = content;
+        this.user = user;
+        this.sourceUrl = sourceUrl;
+    }
 }

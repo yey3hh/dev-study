@@ -7,8 +7,11 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 
 @RestControllerAdvice
 @Slf4j
@@ -43,6 +46,38 @@ public class GlobalExceptionHandler {
 
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED).headers(e.getHeaders()).body(ApiResponseDto.error("METHOD_NOT_ALLOWED",  "지원하지 않는 HTTP 메서드입니다."));
     }
+
+    @ExceptionHandler(MethodArgumentNotValidException.class)
+    public ResponseEntity<ApiResponseDto<Void>> handleMethodArgumentNotValidException(
+            MethodArgumentNotValidException e) {
+        String message = e.getBindingResult()
+                .getFieldErrors()
+                .get(0)
+                .getDefaultMessage();
+        log.warn("요청 데이터 유효성 검증 실패: {}", message);
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponseDto.error("VALIDATION_ERROR", message));
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiResponseDto<Void>> handleMissingServletRequestPartException(
+            MissingServletRequestPartException e) {
+
+        log.warn("필수 요청 데이터 누락: {}", e.getMessage());
+
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponseDto.error("BAD_REQUEST", "필수 요청 데이터가 누락되었습니다."));
+    }
+
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ApiResponseDto<Void>> handleMaxUploadSizeExceededException(
+            MaxUploadSizeExceededException e) {
+
+        log.warn("업로드 허용 용량 초과: {}", e.getMessage());
+
+        return ResponseEntity.status(HttpStatus.CONTENT_TOO_LARGE).body(ApiResponseDto.error("PAYLOAD_TOO_LARGE", "업로드 허용 용량을 초과했습니다."));
+    }
+
+
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponseDto<Void>> handleException(Exception e) {
