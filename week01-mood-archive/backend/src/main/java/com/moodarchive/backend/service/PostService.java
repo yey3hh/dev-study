@@ -127,4 +127,13 @@ public class PostService {
         return PostDetailResponse.from(post, imageUrl);
     }
 
+    @Transactional
+    public void deletePost(Long postNo) {
+        log.info("=== 포스트 삭제 시작 : postNo={} ===", postNo);
+
+        Post post = postRepository.findByNoAndIsDeletedFalse(postNo).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 게시글입니다."));
+
+        post.delete();
+    }
+
 }

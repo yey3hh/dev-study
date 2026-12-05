@@ -90,4 +90,17 @@ public class PostController {
                 ApiResponseDto.success(postDetailResponse, "포스트가 수정되었습니다.")
         );
     }
+
+    @DeleteMapping("/{postNo}")
+    public ResponseEntity<ApiResponseDto<Void>> deletePost(
+            @PathVariable Long postNo
+    ){
+        log.info("=== 포스트 삭제 요청 : {} ===", postNo);
+
+        postService.deletePost(postNo);
+
+        log.info("포스트 삭제 완료");
+
+        return ResponseEntity.ok(ApiResponseDto.success(null,"포스트가 삭제되었습니다."));
+    }
 }

@@ -56,4 +56,8 @@ public class Post {
         this.sourceUrl = sourceUrl;
         this.updatedAt = LocalDateTime.now();
     }
+
+    public void delete() {
+        this.isDeleted = true;
+    }
 }
