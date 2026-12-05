@@ -49,4 +49,11 @@ public class Post {
         this.user = user;
         this.sourceUrl = sourceUrl;
     }
+
+    public void update(String title, String content, String sourceUrl) {
+        this.title = title;
+        this.content = content;
+        this.sourceUrl = sourceUrl;
+        this.updatedAt = LocalDateTime.now();
+    }
 }

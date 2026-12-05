@@ -3,6 +3,7 @@ package com.moodarchive.backend.service;
 import com.moodarchive.backend.dto.PostCreateRequest;
 import com.moodarchive.backend.dto.PostDetailResponse;
 import com.moodarchive.backend.dto.PostListResponse;
+import com.moodarchive.backend.dto.PostUpdateRequest;
 import com.moodarchive.backend.entity.Image;
 import com.moodarchive.backend.entity.Post;
 import com.moodarchive.backend.entity.User;
@@ -92,6 +93,38 @@ public class PostService {
         Image savedImage = imageService.saveImage(file, savedPost);
 
         return PostDetailResponse.from(savedPost, savedImage.getPath());
+    }
+
+    @Transactional
+    public PostDetailResponse updatePost(
+            Long postNo,
+            PostUpdateRequest postUpdateRequest,
+            MultipartFile file
+    ){
+        log.info("=== 포스트 수정 시작 : postNo={} ===", postNo);
+        Post post = postRepository.findByNoAndIsDeletedFalse(postNo).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 게시글입니다."));
+
+        post.update(
+                postUpdateRequest.getTitle(),
+                postUpdateRequest.getContent(),
+                postUpdateRequest.getSourceUrl()
+        );
+
+        Image image = imageRepository.findByPostNo(postNo)
+                .orElse(null);
+
+        if (file != null && !file.isEmpty()) {
+            // 기존 이미지 유무에 따라 처리
+            if (image != null) {
+                image = imageService.replaceImage(file, image);
+            } else {
+                image = imageService.saveImage(file, post);
+            }
+        }
+
+        String imageUrl = image != null ? image.getPath() : null;
+
+        return PostDetailResponse.from(post, imageUrl);
     }
 
 }

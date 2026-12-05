@@ -3,6 +3,7 @@ package com.moodarchive.backend.controller;
 import com.moodarchive.backend.dto.PostCreateRequest;
 import com.moodarchive.backend.dto.PostDetailResponse;
 import com.moodarchive.backend.dto.PostListResponse;
+import com.moodarchive.backend.dto.PostUpdateRequest;
 import com.moodarchive.backend.dto.common.ApiResponseDto;
 import com.moodarchive.backend.service.PostService;
 import jakarta.validation.Valid;
@@ -63,5 +64,30 @@ public class PostController {
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponseDto.success(postDetailResponse, "포스트가 작성되었습니다."));
+    }
+
+    @PutMapping(
+            value = "/{postNo}",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+    )
+    public ResponseEntity<ApiResponseDto<PostDetailResponse>> updatePost(
+            @PathVariable Long postNo,
+            @Valid @RequestPart("post")PostUpdateRequest postUpdateRequest,
+            @RequestPart(value = "file", required = false) MultipartFile file
+            ){
+        // 1. 수정 요청 로그
+        log.info("=== 포스트 수정 요청 : {} ===", postNo);
+
+        // 2. PostService.updatePost() 호출
+        PostDetailResponse postDetailResponse = postService.updatePost(postNo, postUpdateRequest, file);
+
+        // 3. 수정 완료 로그
+        log.info("포스트 수정 완료: postNo={}",
+                postDetailResponse.getPostNo());
+
+        // 공통 응답 반환
+        return ResponseEntity.ok(
+                ApiResponseDto.success(postDetailResponse, "포스트가 수정되었습니다.")
+        );
     }
 }

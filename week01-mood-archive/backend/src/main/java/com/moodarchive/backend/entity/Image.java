@@ -43,4 +43,10 @@ public class Image {
         this.path = path;
         this.post = post;
     }
+
+    public void update(String originalName, String storedName, String path) {
+        this.originalName = originalName;
+        this.storedName = storedName;
+        this.path = path;
+    }
 }

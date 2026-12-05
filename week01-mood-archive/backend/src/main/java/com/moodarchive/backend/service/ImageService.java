@@ -257,4 +257,51 @@ public class ImageService {
                 }
         );
     }
+
+    public Image replaceImage(MultipartFile file, Image image) {
+        // 1. 새로운 이미지 유효성 검증
+        String extension = validateImage(file);
+        
+        // 2. 기존 이미지 파일명 보관
+        String oldStoredName = image.getStoredName();
+        
+        // 3. 새로운 이미지 파일 저장
+        String storedName = storeFile(file, extension);
+        
+        // 4. 기존 Image Entity 정보 변경
+        // image.update(): 트랜잭션 내부에서 조회한 영속 상태의 Entity를 변경할 예정이므로 별도의 save() 없이 변경 감지를 활용
+        image.update(
+                file.getOriginalFilename(),
+                storedName,
+                "/uploads/" + storedName
+        );
+        
+        // 5. 커밋 성공 시 기존 파일 삭제 작업 등록
+        registerCommitCleanup(oldStoredName);
+        
+        return image;
+    }
+
+    private void registerCommitCleanup(String oldStoredName) {
+        // 1. 기존 이미지 파일의 실제 경로 생성
+        Path oldFilePath = Path.of(uploadDir).toAbsolutePath().normalize().resolve(oldStoredName);
+        // 2. 트랜잭션 동기화 작업 등록
+        TransactionSynchronizationManager.registerSynchronization(
+                // 익명 클래스 : 별도의 클래스 파일을 생성하지 않고 인터페이스를 구현해서 객체를 바로 만드는 방식.
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
+                        // 3. 정상 커밋된 경우에만 기존 파일 삭제
+                        if (status == STATUS_COMMITTED) {
+                            try {
+                                Files.deleteIfExists(oldFilePath);
+                            } catch (IOException e) {
+                                // 4. 파일 삭제 실패 시 로그 기록
+                                log.error("기존 이미지 파일 정리 실패: {}", oldFilePath, e);
+                            }
+                        }
+                    }
+                }
+        );
+    }
 }
