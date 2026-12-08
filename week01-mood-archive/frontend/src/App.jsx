@@ -1,25 +1,20 @@
-import { useEffect } from "react";
-import { getPostList } from "./api/postApi";
+import {BrowserRouter, Routes, Route} from 'react-router-dom';
+import PostListPage from './pages/PostListPage';
+import PostDetailPage from './pages/PostDetailPage';
+import PostCreatePage from './pages/PostCreatePage';
+import PostEditPage from './pages/PostEditPage';
 import "./App.css";
 
 function App() {
-  useEffect(() => {
-    const fetchPosts = async () => {
-      try {
-        const response = await getPostList();
-        console.log(response.data);
-      } catch (error) {
-        console.error("포스트 목록 조회 실패:", error);
-      }
-    };
-
-    fetchPosts();
-  }, []);
-
   return (
-    <div>
-      <h1>Mood Archive</h1>
-    </div>
+    <BrowserRouter>
+      <Routes>
+        <Route path='/' element={<PostListPage />} />
+        <Route path='/posts/:postNo' element={<PostDetailPage />} />
+        <Route path='/posts/new' element={<PostCreatePage />} />
+        <Route path='/posts/:postNo/edit' element={<PostEditPage />} />
+      </Routes>
+    </BrowserRouter>
   );
 }
 
