@@ -6,3 +6,8 @@ export const getPostList = (page = 0, size = 12) => {
         params: {page, size}
     });
 };
+
+export const getPostDetail = (postNo) => {
+    // GET 요청
+    return axiosInstance.get(`/posts/${postNo}`);
+};
