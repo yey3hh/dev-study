@@ -1,3 +1,35 @@
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px;
+}
+
+.list-logo {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    margin: 0;
+}
+
+.list-create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #222;
+    color: #fff;
+    padding: 12px 24px;
+    border-radius: 24px;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.2s;
+}
+
+.list-create:hover {
+    background-color: #444;
+}
+
 .masonry-container {
     column-count: 4;
     column-gap: 16px;
