@@ -25,4 +25,18 @@ export const createPost = (post, file) => {
         우리가 필요한 Axios의 POST 요청 구조 : axiosInstance.post(url, data);    
     */}
     return axiosInstance.post('/posts', formData);
-}
+};
+
+export const updatePost = (postNo, post, file) => {
+    const formData = new FormData();
+    formData.append("post", new Blob(
+        [JSON.stringify(post)],
+        { type: "application/json" }
+    ));
+
+    if (file != null) {
+        formData.append("file", file);
+    }
+
+    return axiosInstance.put(`/posts/${postNo}`, formData);
+};
