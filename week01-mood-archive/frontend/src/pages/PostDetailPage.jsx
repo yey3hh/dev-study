@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom"
-import { getPostDetail } from "../api/postApi";
+import { useParams, Link, useNavigate } from "react-router-dom"
+import { deletePost, getPostDetail } from "../api/postApi";
 import "../styles/PostDetailPage.css"
 
 const PostDetailPage = () => {
@@ -8,7 +8,11 @@ const PostDetailPage = () => {
     const [post, setPost] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(null);
+    const [deleting, setDeleting] = useState(false);
+    const [deleteError, setDeleteError] = useState(null);
     console.log(postNo);
+
+    const navigate = useNavigate();
 
     useEffect(() => {
         const fetchPostDetail = async () => {
@@ -39,6 +43,36 @@ const PostDetailPage = () => {
     }
     if (!post) {
         return <div>게시글 정보가 없습니다.</div>
+    }
+
+    const handleDelete = async () => {
+
+        if (deleting) return;
+
+        if (!window.confirm("포스트를 삭제하시겠습니까?")) {
+            return;
+        }
+
+        setDeleteError(null);
+        setDeleting(true);
+
+        try {
+            const response = await deletePost(postNo);
+
+            if (response.data.success) {
+                alert("포스트가 삭제되었습니다.");
+                navigate("/");
+            } else {
+                setDeleteError("포스트 삭제에 실패하였습니다.")
+            }
+            
+        } catch (error) {
+            console.error("포스트 삭제에 실패하였습니다.", error);
+            setDeleteError(error.response?.data?.message
+                || "포스트를 삭제하지 못했습니다.");
+        } finally {
+            setDeleting(false);
+        }
     }
 
     return (
@@ -82,11 +116,21 @@ const PostDetailPage = () => {
                     />
                 </div>
                 <div className="detail-info">
-                    <Link 
-                        className="detail-edit"
-                        to={`/posts/${post.postNo}/edit`}>
-                            edit
-                    </Link>
+                    <div className="detail-actions">
+                        <Link 
+                            className="detail-edit"
+                            to={`/posts/${post.postNo}/edit`}>
+                                edit
+                        </Link>
+                        <button 
+                            className="detail-delete"
+                            type="button"
+                            onClick={handleDelete}
+                            disabled={deleting}>
+                            {deleting ? "Deleting..." : "delete"}
+                        </button>
+                    </div>
+                    {deleteError && <p className="delete-error">{deleteError}</p>}
 
                     <div className="detail-source">
                         <p>{post.sourceUrl}</p>

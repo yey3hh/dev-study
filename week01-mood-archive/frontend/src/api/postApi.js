@@ -40,3 +40,7 @@ export const updatePost = (postNo, post, file) => {
 
     return axiosInstance.put(`/posts/${postNo}`, formData);
 };
+
+export const deletePost = (postNo) => {
+    return axiosInstance.delete(`/posts/${postNo}`);
+};
