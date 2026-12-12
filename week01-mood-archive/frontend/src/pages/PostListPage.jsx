@@ -3,7 +3,6 @@ import { Link } from 'react-router-dom';
 import { getPostList } from '../api/postApi';
 import { Search } from "lucide-react";
 import "../styles/PostListPage.css"
-import Sidebar from '../components/Sidebar';
 {/*
     useState : 서버에서 받아온 게시글 목록을 저장
     useEffect : 페이지에 처음 들어왔을 때 API 호출
@@ -128,7 +127,6 @@ const PostListPage = () => {
 
     return (
         <div className='list-container'>
-            <Sidebar />
             <header className='list-header'>
                 <div className='list-search'>
                     <Search />
