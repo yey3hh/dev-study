@@ -172,3 +172,33 @@
         padding: 10px 16px;
     }
 }
+
+.file-upload-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+}
+
+.file-upload-label {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
+    background-color: var(--primary-color);
+    color: #fff;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.file-upload-label:hover {
+    background-color: var(--secondary-color);
+    color: #333;
+}
+
+.file-upload-label:has(+ .file-upload-input:focus-visible) {
+    outline: 2px solid #333;
+    outline-offset: 3px;
+}

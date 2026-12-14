@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom"
 import { deletePost, getPostDetail } from "../api/postApi";
+import { formatDate } from "../utils/dateUtils";
 import "../styles/PostDetailPage.css"
 
 const PostDetailPage = () => {
@@ -143,8 +144,10 @@ const PostDetailPage = () => {
                     </div>
 
                     <div className="detail-date">
-                        <p>{post.createdAt}</p>
-                        <p>{post.updatedAt}</p>
+                        <p>{formatDate(post.createdAt)}</p>
+                        {post.updatedAt && (
+                            <p>{formatDate(post.updatedAt)}</p>
+                        )}
                     </div>
                 </div>
             </div>

@@ -18,19 +18,12 @@
 .sidebar-logo {
     width: 40px;
     height: 40px;
-    background-color: #222;
-    color: #fff;
-    border-radius: 12px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 24px;
-    font-weight: bold;
+    display: block;
 }
 
 .sidebar-link {
-    width: 48px;
-    height: 48px;
+    width: 40px;
+    height: 40px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -41,5 +34,19 @@
 }
 
 .sidebar-link:hover {
-    background-color: #f0f0f0;
+    background-color: var(--secondary-color);
+}
+
+.sidebar-link.active {
+    background-color: var(--secondary-color);
+    color: #333;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+    background: radial-gradient(
+        circle,
+        var(--secondary-color) 40%,
+        transparent 90%
+    );
 }

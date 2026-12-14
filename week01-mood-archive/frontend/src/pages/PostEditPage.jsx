@@ -172,10 +172,13 @@ const PostEditPage = () => {
 
                 <div className="create-card">
                     <div className="create-image">
-                        <label htmlFor="file">Upload image</label>
+                        <label htmlFor="file" className="file-upload-label">
+                            Change image
+                        </label>
                         {/* 이미지 파일 선택 */}
                         <input 
                             id="file"
+                            className="file-upload-input"
                             type="file" 
                             name="file"
                             accept=".jpg, .jpeg, .png"

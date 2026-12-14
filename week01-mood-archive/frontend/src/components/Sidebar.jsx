@@ -1,28 +1,31 @@
-import { Link } from "react-router-dom"
+import { NavLink } from "react-router-dom"
 import { House, SquarePlusCorner } from "lucide-react";
 import "../styles/Sidebar.css"
 
 const Sidebar = () => {
     return (
         <aside className="sidebar">
-            <div className="sidebar-logo">
-                M
-            </div>
+            <img 
+                className="sidebar-logo"
+                src="/favicon.svg" 
+                alt="Mood Archive" 
+            
+            />
 
-            <Link
+            <NavLink
                 to={"/"}
-                className="sidebar-link"
+                className={({ isActive }) => (isActive  ? "sidebar-link active" : "sidebar-link")}
                 aria-label="Home"
                 >
-                <House size={30} strokeWidth={2} />
-            </Link>
-            <Link
+                <House size={24} strokeWidth={2} />
+            </NavLink>
+            <NavLink
                 to={"/posts/new"}
-                className="sidebar-link"
+                className={({ isActive }) => (isActive ? "sidebar-link active" : "sidebar-link")}
                 aria-label="Create a Post"
             >
-                <SquarePlusCorner  size={30} />
-            </Link>
+                <SquarePlusCorner  size={24} strokeWidth={2} />
+            </NavLink>
         </aside>
         
     )
