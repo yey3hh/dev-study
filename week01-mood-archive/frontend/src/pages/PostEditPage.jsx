@@ -66,26 +66,20 @@ const PostEditPage = () => {
             ...prev,
             file: file
         }));
-        if (error) {
-            setError(null);
-        }
+        setPreviewUrl(
+            file ? URL.createObjectURL(file) : null
+        );
     };
 
     const [previewUrl, setPreviewUrl] = useState(null);
 
     useEffect(() => {
-        if (!formData.file) {
-            setPreviewUrl(null);
-            return;
-        }
-
-        const url = URL.createObjectURL(formData.file);
-        setPreviewUrl(url);
-
         return () => {
-            URL.revokeObjectURL(url);
+            if (previewUrl) {
+                URL.revokeObjectURL(previewUrl);
+            }
         };
-    }, [formData.file]);
+    }, [previewUrl]);
 
     const navigate = useNavigate();
 

@@ -32,12 +32,17 @@
     flex: 1;
     min-width: 0;
     background-color: #f5f5f5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .detail-image img {
     display: block;
     width: 100%;
     height: auto;
+    max-height: 75vh;
+    object-fit: contain;
 }
 
 .detail-info {
@@ -115,8 +120,7 @@
     border-top: 1px solid #eee;
     padding-top: 16px;
 }
-
-@media (max-width: 768px) {
+@media (max-width: 1024px) {
     .detail-container {
         padding: 16px;
     }
