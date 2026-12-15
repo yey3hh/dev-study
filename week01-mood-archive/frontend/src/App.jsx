@@ -4,7 +4,6 @@ import PostDetailPage from './pages/PostDetailPage';
 import PostCreatePage from './pages/PostCreatePage';
 import PostEditPage from './pages/PostEditPage';
 import Layout from './components/Layout';
-import "./App.css";
 
 function App() {
   return (

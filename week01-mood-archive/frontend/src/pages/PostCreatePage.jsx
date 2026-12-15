@@ -13,6 +13,9 @@ const PostCreatePage = () => {
 
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState(null);
+    const [previewUrl, setPreviewUrl] = useState(null);
+
+    const navigate = useNavigate();
 
     const handleChange = (e) => {
         const { name, value } = e.target;
@@ -38,8 +41,6 @@ const PostCreatePage = () => {
         );
     };
 
-    const [previewUrl, setPreviewUrl] = useState(null);
-
     useEffect(() => {
         return () => {
             if (previewUrl) {
@@ -47,8 +48,6 @@ const PostCreatePage = () => {
             }
         };
     }, [previewUrl]);
-
-    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -143,7 +142,7 @@ const PostCreatePage = () => {
                     </div>
                     <div className="create-info">
                         {/* 제목 */}
-                        <label htmlFor="title">title</label>
+                        <label htmlFor="title">Title</label>
                         <input 
                             id="title"
                             type="text" 

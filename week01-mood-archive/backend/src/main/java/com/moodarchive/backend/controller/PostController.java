@@ -33,7 +33,7 @@ public class PostController {
                     sort = {"createdAt", "no"},
                     direction = Sort.Direction.DESC
             )Pageable pageable){
-        log.info("=== 이미지 리스트 조회 요청 ===");
+        log.debug("포스트 목록 조회 요청");
 
         Page<PostListResponse> posts = postService.getPostList(pageable);
         return ResponseEntity.ok(ApiResponseDto.success(posts, "이미지 리스트 조회 성공"));
@@ -54,7 +54,7 @@ public class PostController {
             @RequestPart("file") MultipartFile file
             ){
         Long userId = 1L;
-        log.info("포스트 작성, 작성자: userId={}", userId);
+        log.info("포스트 작성 요청: userId={}", userId);
 
         PostDetailResponse postDetailResponse =
                 postService.createPost(postCreateRequest, userId, file);
@@ -75,17 +75,13 @@ public class PostController {
             @Valid @RequestPart("post")PostUpdateRequest postUpdateRequest,
             @RequestPart(value = "file", required = false) MultipartFile file
             ){
-        // 1. 수정 요청 로그
-        log.info("=== 포스트 수정 요청 : {} ===", postNo);
+        log.info("포스트 수정 요청: postNo={}", postNo);
 
-        // 2. PostService.updatePost() 호출
         PostDetailResponse postDetailResponse = postService.updatePost(postNo, postUpdateRequest, file);
 
-        // 3. 수정 완료 로그
         log.info("포스트 수정 완료: postNo={}",
                 postDetailResponse.getPostNo());
 
-        // 공통 응답 반환
         return ResponseEntity.ok(
                 ApiResponseDto.success(postDetailResponse, "포스트가 수정되었습니다.")
         );
@@ -95,11 +91,11 @@ public class PostController {
     public ResponseEntity<ApiResponseDto<Void>> deletePost(
             @PathVariable Long postNo
     ){
-        log.info("=== 포스트 삭제 요청 : {} ===", postNo);
+        log.info("포스트 삭제 요청: postNo={}", postNo);
 
         postService.deletePost(postNo);
 
-        log.info("포스트 삭제 완료");
+        log.info("포스트 삭제 완료: postNo={}", postNo);
 
         return ResponseEntity.ok(ApiResponseDto.success(null,"포스트가 삭제되었습니다."));
     }

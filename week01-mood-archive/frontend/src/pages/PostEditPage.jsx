@@ -16,9 +16,12 @@ const PostEditPage = () => {
     const [submitting, setSubmitting] = useState(false);
     const [existingImageUrl, setExistingImageUrl] = useState(null);
     const [fetchError, setFetchError] = useState(null);
-    const { postNo } = useParams();
+    const [previewUrl, setPreviewUrl] = useState(null);
 
-    // 기존 이미지 부르기
+    const { postNo } = useParams();
+    const navigate = useNavigate();
+
+    // 기존 게시글 정보 조회
     useEffect(() => {
         const fetchPostDetail = async () => {
             setLoading(true);
@@ -42,7 +45,7 @@ const PostEditPage = () => {
                 setFetchError("게시글을 불러오지 못했습니다.");
             } finally {
                 setLoading(false);
-            };
+            }
         };
 
         fetchPostDetail();
@@ -71,8 +74,6 @@ const PostEditPage = () => {
         );
     };
 
-    const [previewUrl, setPreviewUrl] = useState(null);
-
     useEffect(() => {
         return () => {
             if (previewUrl) {
@@ -80,8 +81,6 @@ const PostEditPage = () => {
             }
         };
     }, [previewUrl]);
-
-    const navigate = useNavigate();
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -111,11 +110,7 @@ const PostEditPage = () => {
         }
     }
 
-    // 기존 게시글을 불러오지 못했는데 수정 폼이 나타나면 안되므로 아래와 같이 작성
-    /* 
-        조회용 useEffect 안에서 setError(null) 대신 setFetchError(null)을 사용하고, catch에서도 setFetchError로 오류를 저장 
-        조회 실패와 수정 실패를 분리해야 수정 요청에 실패하더라도 입력 폼이 유지
-    */
+    // 기존 게시글 조회 실패 시 수정 폼 노출 방지
     if (loading) {
         return <p>게시글을 불러오는 중입니다.</p>;
     }
@@ -155,7 +150,7 @@ const PostEditPage = () => {
                     </Link>
                     {/* 페이지 제목 */}
                     <h1>Edit a post</h1>
-                    {/* 등록 버튼 */}
+                    {/* 수정 버튼 */}
                     <button type="submit" disabled={submitting}>
                         {submitting  ? "Saving..." : "Save"}
                     </button>
@@ -186,13 +181,13 @@ const PostEditPage = () => {
                                     (
                                         existingImageUrl
                                         ? `${import.meta.env.VITE_SERVER_URL}${existingImageUrl}`
-                                        : "/fuckinn.jpg"
+                                        : "/fallback.jpg"
                                     )
                                 }                       
                                 alt="이미지 미리보기"
                                 onError={e => {
-                                    if (!e.currentTarget.src.endsWith("/fuckinn.jpg")) {
-                                        e.currentTarget.src = "/fuckinn.jpg";
+                                    if (!e.currentTarget.src.endsWith("/fallback.jpg")) {
+                                        e.currentTarget.src = "/fallback.jpg";
                                     }
                                 }}
                             />
@@ -202,7 +197,7 @@ const PostEditPage = () => {
                     </div>
                     <div className="create-info">
                         {/* 제목 */}
-                        <label htmlFor="title">title</label>
+                        <label htmlFor="title">Title</label>
                         <input 
                             id="title"
                             type="text" 

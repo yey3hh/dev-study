@@ -10,14 +10,9 @@ import java.util.Optional;
 
 @Repository
 public interface PostRepository extends JpaRepository<Post, Long> {
-    /**
-     *  전체 조회하기 - isDeleted가 false인 게시글만 조회
-     *  논리 삭제 방식
-     *  @Query("SELECT p FROM Post p WHERE p.isDeleted = false")
-     *  List<Post> findByIsDeletedFalse();
-     *  단순한 조건이라 아래로 변경
-     */
+    // 논리 삭제되지 않은 게시글 목록 조회
     Page<Post> findByIsDeletedFalse(Pageable pageable);
 
+    // 논리 삭제되지 않은 게시글 상세 조회
     Optional<Post> findByNoAndIsDeletedFalse(Long postNo);
 }

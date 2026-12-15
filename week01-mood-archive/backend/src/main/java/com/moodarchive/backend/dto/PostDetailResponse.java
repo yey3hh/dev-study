@@ -1,8 +1,6 @@
 package com.moodarchive.backend.dto;
 
-import com.moodarchive.backend.entity.Image;
 import com.moodarchive.backend.entity.Post;
-import com.moodarchive.backend.entity.User;
 import lombok.Builder;
 import lombok.Getter;
 

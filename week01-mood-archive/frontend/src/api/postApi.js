@@ -1,14 +1,12 @@
 import axiosInstance from './axiosInstance';
 
 export const getPostList = (page = 0, size = 12) => {
-    // GET 요청
     return axiosInstance.get('/posts', {
         params: {page, size}
     });
 };
 
 export const getPostDetail = (postNo) => {
-    // GET 요청
     return axiosInstance.get(`/posts/${postNo}`);
 };
 
@@ -21,9 +19,6 @@ export const createPost = (post, file) => {
 
     formData.append("file", file);
 
-    {/*
-        우리가 필요한 Axios의 POST 요청 구조 : axiosInstance.post(url, data);    
-    */}
     return axiosInstance.post('/posts', formData);
 };
 

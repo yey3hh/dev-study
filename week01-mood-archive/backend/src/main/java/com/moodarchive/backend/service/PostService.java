@@ -34,7 +34,7 @@ public class PostService {
     private final UserRepository userRepository;
 
     public Page<PostListResponse> getPostList(Pageable pageable) {
-        log.info("=== 이미지 포스트 전체 조회 ===");
+        log.debug("포스트 목록 조회");
 
         // 1. 게시글 목록 조회
         Page<Post> posts = postRepository.findByIsDeletedFalse(pageable);
@@ -61,10 +61,14 @@ public class PostService {
     }
 
     public PostDetailResponse getPostDetail(Long postNo) {
-        log.info("=== 이미지 포스트 상세 조회 : postNo = {} ===", postNo);
+        log.debug("포스트 상세 조회: postNo={}", postNo);
 
         // 1. 게시글 조회 및 예외 처리
-        Post post = postRepository.findByNoAndIsDeletedFalse(postNo).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 게시글입니다."));
+        Post post = postRepository
+                .findByNoAndIsDeletedFalse(postNo)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("존재하지 않는 게시글입니다.")
+                );
 
         // 2. 이미지 경로 조회
         String imageUrl = imageRepository.findByPostNo(postNo).map(Image::getPath).orElse(null);
@@ -75,10 +79,14 @@ public class PostService {
 
     @Transactional
     public PostDetailResponse createPost(PostCreateRequest postCreateRequest, Long userId, MultipartFile file) {
-        log.info("=== 포스트 작성 시작 : userId={} ===", userId);
+        log.debug("포스트 작성 시작: userId={}", userId);
 
-        // 1. 테스트 유저 조회
-        User user = userRepository.findById(userId).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 회원입니다."));
+        // 1. 작성자 조회
+        User user = userRepository
+                .findById(userId)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("존재하지 않는 회원입니다.")
+                );
 
         // 2. Post.builder()로 객체 생성
         Post post = Post.builder()
@@ -101,8 +109,12 @@ public class PostService {
             PostUpdateRequest postUpdateRequest,
             MultipartFile file
     ){
-        log.info("=== 포스트 수정 시작 : postNo={} ===", postNo);
-        Post post = postRepository.findByNoAndIsDeletedFalse(postNo).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 게시글입니다."));
+        log.debug("포스트 수정 시작: postNo={}", postNo);
+        Post post = postRepository
+                .findByNoAndIsDeletedFalse(postNo)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("존재하지 않는 게시글입니다.")
+                );
 
         post.update(
                 postUpdateRequest.getTitle(),
@@ -129,9 +141,13 @@ public class PostService {
 
     @Transactional
     public void deletePost(Long postNo) {
-        log.info("=== 포스트 삭제 시작 : postNo={} ===", postNo);
+        log.debug("포스트 삭제 시작: postNo={}", postNo);
 
-        Post post = postRepository.findByNoAndIsDeletedFalse(postNo).orElseThrow(() -> new EntityNotFoundException("존재하지 않는 게시글입니다."));
+        Post post = postRepository
+                .findByNoAndIsDeletedFalse(postNo)
+                .orElseThrow(() ->
+                        new EntityNotFoundException("존재하지 않는 게시글입니다.")
+                );
 
         post.delete();
     }

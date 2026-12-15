@@ -3,12 +3,6 @@ import { Link } from 'react-router-dom';
 import { getPostList } from '../api/postApi';
 import { Search } from "lucide-react";
 import "../styles/PostListPage.css"
-{/*
-    useState : 서버에서 받아온 게시글 목록을 저장
-    useEffect : 페이지에 처음 들어왔을 때 API 호출
-    async/await : 서버 응답이 올 때까지 기다리기
-    map() : 게시글 배열을 하나씩 화면에 출력
-*/}
 
 const PostListPage = () => {
     const [postList, setPostList] = useState([]);
@@ -36,7 +30,6 @@ const PostListPage = () => {
                 const response = await getPostList();
                 if (response.data.success) {
                     setPostList(response.data.data.content);
-                    console.log(response);
                     setHasMore(!response.data.data.last);
                     setPage(response.data.data.number);
                 } else {
@@ -53,6 +46,7 @@ const PostListPage = () => {
         fetchPosts();
     }, []);
 
+    // 추가 게시글 조회 및 중복 요청 방지
     const fetchMorePosts = useCallback(async () => {
         if(
             loading || 
@@ -91,21 +85,14 @@ const PostListPage = () => {
     }, [loading, loadingMore, hasMore, error, page]);
 
     useEffect(() => {
-        /*
-            observerRef.current	: 감지할 실제 DOM 요소
-            new IntersectionObserver() : 요소를 감지하는 객체 생성
-            entries	: 감지 대상의 교차 상태 정보
-            isIntersecting : 감지 대상이 관찰 영역과 겹치는지 확인
-            threshold: 0.1 : 감지 대상의 10% 교차를 알림 기준으로 설정
-            observe(target) : 대상 감지 시작
-            disconnect() : 감지 종료
-        */
-        const target = observerRef.current;
 
+        const target = observerRef.current;
+        
         if (!target || loading || loadingMore || !hasMore || error || loadMoreError) {
             return;
         }
-
+        
+        // 추가 게시글 조회를 위한 스크롤 감지
         const observer = new IntersectionObserver(
             (entries) => {
                 if (entries[0].isIntersecting) {
@@ -147,7 +134,6 @@ const PostListPage = () => {
 
                 <div className='masonry-container'>
                     {postList.map((post) => (
-                        /*<p key={post.postNo}>{post.postNo}</p>*/
                         <Link 
                             key={post.postNo}
                             to={`/posts/${post.postNo}`}>
@@ -156,12 +142,13 @@ const PostListPage = () => {
                                 src={
                                     post.imageUrl
                                         ? `${import.meta.env.VITE_SERVER_URL}${post.imageUrl}`
-                                        : '/fuckinn.jpg'
+                                        : '/fallback.jpg'
                                     }
                                 alt={`게시글 ${post.postNo} 이미지`}
+                                // 이미지 로딩 실패 시 기본 이미지 적용
                                 onError={(e) => {
-                                    if (!e.currentTarget.src.endsWith('/fuckinn.jpg')) {
-                                        e.currentTarget.src = '/fuckinn.jpg'
+                                    if (!e.currentTarget.src.endsWith('/fallback.jpg')) {
+                                        e.currentTarget.src = '/fallback.jpg'
                                     }
                                 }}
                             />

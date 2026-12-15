@@ -5,6 +5,7 @@ import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.FieldError;
 import org.springframework.web.ErrorResponseException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -12,6 +13,8 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+
+import java.util.Optional;
 
 @RestControllerAdvice
 @Slf4j
@@ -50,10 +53,12 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiResponseDto<Void>> handleMethodArgumentNotValidException(
             MethodArgumentNotValidException e) {
-        String message = e.getBindingResult()
-                .getFieldErrors()
-                .get(0)
-                .getDefaultMessage();
+        String message = Optional.ofNullable(
+                        e.getBindingResult().getFieldError()
+                )
+                .map(FieldError::getDefaultMessage)
+                .orElse("요청 데이터가 올바르지 않습니다.");
+
         log.warn("요청 데이터 유효성 검증 실패: {}", message);
 
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ApiResponseDto.error("VALIDATION_ERROR", message));

@@ -11,7 +11,6 @@ const PostDetailPage = () => {
     const [error, setError] = useState(null);
     const [deleting, setDeleting] = useState(false);
     const [deleteError, setDeleteError] = useState(null);
-    console.log(postNo);
 
     const navigate = useNavigate();
 
@@ -23,14 +22,13 @@ const PostDetailPage = () => {
             try {
                 const response = await getPostDetail(postNo);
                 setPost(response.data.data);
-                console.log(response);
             
             } catch (error) {
                 console.error("게시글을 불러오지 못했습니다. : ", error);
                 setError("게시글을 불러오지 못했습니다.");
             } finally {
                 setLoading(false);
-            };
+            }
         };
 
         fetchPostDetail();
@@ -79,7 +77,6 @@ const PostDetailPage = () => {
     return (
         <div className="detail-container">
             <div>
-                {/* 뒤로가는 이모티콘? < 이거 쓰고 싶음 ㅋ 뭔지 알지 */}
                 <Link
                     className="detail-back"
                     to={"/"}
@@ -106,12 +103,12 @@ const PostDetailPage = () => {
                         src={
                                 post.imageUrl
                                 ? `${import.meta.env.VITE_SERVER_URL}${post.imageUrl}`
-                                : '/fuckinn.jpg'
+                                : '/fallback.jpg'
                             }
                         alt={`게시글 ${post.postNo} 이미지`}
                         onError={(e) => {
-                            if (!e.currentTarget.src.endsWith('/fuckinn.jpg')) {
-                                e.currentTarget.src = '/fuckinn.jpg'
+                            if (!e.currentTarget.src.endsWith('/fallback.jpg')) {
+                                e.currentTarget.src = '/fallback.jpg'
                             }
                         }} 
                     />

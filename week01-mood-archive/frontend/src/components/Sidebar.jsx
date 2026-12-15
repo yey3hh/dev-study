@@ -9,7 +9,6 @@ const Sidebar = () => {
                 className="sidebar-logo"
                 src="/favicon.svg" 
                 alt="Mood Archive" 
-            
             />
 
             <NavLink
@@ -24,7 +23,7 @@ const Sidebar = () => {
                 className={({ isActive }) => (isActive ? "sidebar-link active" : "sidebar-link")}
                 aria-label="Create a Post"
             >
-                <SquarePlusCorner  size={24} strokeWidth={2} />
+                <SquarePlusCorner size={24} strokeWidth={2} />
             </NavLink>
         </aside>
         

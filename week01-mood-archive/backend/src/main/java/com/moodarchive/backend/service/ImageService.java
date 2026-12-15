@@ -104,9 +104,6 @@ public class ImageService {
     // 실제 파일 저장 메서드
     private String storeFile(MultipartFile file, String extension) {
         // 1. UUID를 활용한 저장 파일명 생성
-        // UUID.randomUUID();  // UUID 객체 생성
-        // UUID.randomUUID().toString();   // String으로 변환
-
         String storedName = UUID.randomUUID().toString() + "." + extension;
 
         // 2. 이미지 저장 폴더 생성
